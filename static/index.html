@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brex Comp FAQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --surface: #13131a; --border: #1e1e2e;
+      --accent: #ff6b35; --accent-dim: rgba(255,107,53,0.12);
+      --text: #e8e8f0; --muted: #6b6b80;
+    }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-weight: 300;
+      height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 18px 28px; border-bottom: 1px solid var(--border);
+      background: var(--surface); display: flex; align-items: center; gap: 14px; flex-shrink: 0;
+    }
+    .logo {
+      width: 32px; height: 32px; background: var(--accent); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: #fff;
+    }
+    .header-text h1 { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+    .header-text p  { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+    .role-badge {
+      margin-left: auto; padding: 5px 12px;
+      background: var(--accent-dim); border: 1px solid rgba(255,107,53,0.3);
+      border-radius: 20px; font-size: 12px; font-family: 'DM Mono', monospace;
+      color: var(--accent); display: none; max-width: 360px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .reset-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; transition: all 0.15s; display: none;
+    }
+    .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Role selector screen ── */
+    #role-screen { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .role-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 40px; max-width: 500px; width: 100%; text-align: center;
+    }
+    .eyebrow {
+      font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent);
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 14px;
+    }
+    .role-card h2 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .role-card > p { font-size: 14px; color: var(--muted); margin-bottom: 24px; line-height: 1.6; }
+
+    .step-indicator { display: flex; gap: 6px; justify-content: center; margin-bottom: 24px; }
+    .step-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); transition: all 0.2s; }
+    .step-dot.active { background: var(--accent); transform: scale(1.3); }
+    .step-dot.done   { background: rgba(255,107,53,0.4); }
+
+    .filter-step { margin-bottom: 14px; text-align: left; }
+    .filter-step label {
+      display: block; font-size: 11px; font-family: 'DM Mono', monospace;
+      color: var(--muted); margin-bottom: 6px; letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .select-wrap { position: relative; }
+    select {
+      width: 100%; padding: 12px 40px 12px 16px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 10px; color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 14px; appearance: none; cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    select:focus   { outline: none; border-color: var(--accent); }
+    select:disabled { opacity: 0.4; cursor: not-allowed; }
+    select option  { background: #1a1a28; }
+    .select-arrow  { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: 12px; }
+
+    /* ── Not-sure button + scoping chat ── */
+    .not-sure-btn {
+      width: 100%; padding: 9px; background: transparent; color: var(--muted);
+      border: 1px dashed var(--border); border-radius: 10px; font-size: 13px;
+      font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.15s;
+      margin-top: 6px; display: none;
+    }
+    .not-sure-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    #scope-chat {
+      margin-top: 12px; border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; display: none; text-align: left;
+    }
+    #scope-messages {
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+      max-height: 200px; overflow-y: auto; background: var(--bg);
+    }
+    .scope-msg { font-size: 13px; line-height: 1.55; }
+    .scope-msg.bot  { color: var(--text); }
+    .scope-msg.user { color: var(--muted); text-align: right; font-style: italic; }
+    .scope-input-row {
+      display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .scope-input-row input {
+      flex: 1; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+    }
+    .scope-input-row input:focus { outline: none; border-color: var(--accent); }
+    .scope-send {
+      padding: 8px 14px; background: var(--accent); color: #fff;
+      border: none; border-radius: 8px; font-size: 12px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; white-space: nowrap;
+    }
+    .scope-send:disabled { opacity: 0.4; cursor: not-allowed; }
+    .scope-confirm {
+      width: 100%; padding: 10px; margin-top: 8px;
+      background: var(--accent-dim); border: 1px solid rgba(255,107,53,0.4);
+      border-radius: 8px; color: var(--accent); font-size: 13px;
+      font-family: 'DM Sans', sans-serif; cursor: pointer;
+      display: none; transition: all 0.15s;
+    }
+    .scope-confirm:hover { background: var(--accent); color: #fff; }
+
+    /* ── Start button ── */
+    .start-btn {
+      width: 100%; padding: 13px; background: var(--accent); color: #fff;
+      border: none; border-radius: 10px; font-size: 14px; font-weight: 500;
+      font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.15s; margin-top: 12px;
+    }
+    .start-btn:hover    { opacity: 0.9; transform: translateY(-1px); }
+    .start-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; background: #2a2a3a; color: var(--muted); }
+
+    /* ── Chat screen ── */
+    #chat-screen { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+    #messages {
+      flex: 1; overflow-y: auto; padding: 24px 28px;
+      display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth;
+    }
+    #messages::-webkit-scrollbar { width: 4px; }
+    #messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .message { display: flex; gap: 12px; max-width: 780px; animation: fadeUp 0.2s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+    .message.bot  { align-self: flex-start; }
+
+    .msg-avatar {
+      width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center;
+      justify-content: center; font-size: 11px; font-family: 'DM Mono', monospace;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .message.user .msg-avatar { background: #1a1a28; border: 1px solid var(--border); color: var(--muted); }
+    .message.bot  .msg-avatar { background: var(--accent-dim); border: 1px solid rgba(255,107,53,0.3); color: var(--accent); }
+
+    .msg-bubble { padding: 13px 16px; border-radius: 12px; font-size: 14px; line-height: 1.65; max-width: 640px; }
+    .message.user .msg-bubble { background: #1a1a28; border: 1px solid var(--border); border-top-right-radius: 4px; }
+    .message.bot  .msg-bubble { background: #0f0f18; border: 1px solid var(--border); border-top-left-radius: 4px; }
+
+    .typing { display: flex; gap: 5px; align-items: center; padding: 14px 16px; }
+    .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%,80%,100% { opacity: 0.2; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+
+    #input-bar { padding: 16px 28px 20px; border-top: 1px solid var(--border); background: var(--surface); flex-shrink: 0; }
+    .input-wrap { display: flex; gap: 10px; align-items: flex-end; max-width: 780px; }
+    textarea {
+      flex: 1; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+      resize: none; min-height: 44px; max-height: 140px; line-height: 1.5; transition: border-color 0.15s;
+    }
+    textarea::placeholder { color: var(--muted); }
+    textarea:focus { outline: none; border-color: var(--accent); }
+    .send-btn {
+      width: 44px; height: 44px; flex-shrink: 0; background: var(--accent);
+      border: none; border-radius: 10px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+    }
+    .send-btn:hover    { opacity: 0.9; transform: translateY(-1px); }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .input-hint { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">B</div>
+  <div class="header-text">
+    <h1>Comp FAQ</h1>
+    <p>FY'27 Variable Compensation</p>
+  </div>
+  <span class="role-badge" id="role-badge"></span>
+  <button class="reset-btn" id="reset-btn" onclick="resetChat()">Change role</button>
+</header>
+
+<!-- Role selector -->
+<div id="role-screen">
+  <div class="role-card">
+    <div class="eyebrow">FY'27 Sales Compensation</div>
+    <h2>Find your comp plan</h2>
+    <p>Select your level and team to narrow down your plan.</p>
+
+    <div class="step-indicator">
+      <div class="step-dot active" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+      <div class="step-dot" id="dot-3"></div>
+    </div>
+
+    <!-- Step 1: Level -->
+    <div class="filter-step">
+      <label>Step 1 — Your Level</label>
+      <div class="select-wrap">
+        <select id="level-select" onchange="onLevelChange()">
+          <option value="">Select your level...</option>
+        </select>
+        <span class="select-arrow">▾</span>
+      </div>
+    </div>
+
+    <!-- Step 2: Team/Function -->
+    <div class="filter-step">
+      <label>Step 2 — Your Team / Function</label>
+      <div class="select-wrap">
+        <select id="team-select" onchange="onTeamChange()" disabled>
+          <option value="">Select level first...</option>
+        </select>
+        <span class="select-arrow">▾</span>
+      </div>
+    </div>
+
+    <!-- Step 3: Plan (only shown if multiple plans match) -->
+    <div class="filter-step" id="plan-step" style="display:none;">
+      <label>Step 3 — Your Comp Plan</label>
+      <div class="select-wrap">
+        <select id="plan-select" onchange="onPlanChange()">
+          <option value="">Select your plan...</option>
+        </select>
+        <span class="select-arrow">▾</span>
+      </div>
+    </div>
+
+    <!-- Not sure button -->
+    <button class="not-sure-btn" id="not-sure-btn" onclick="toggleScopeChat()">
+      Not sure which plan is mine?
+    </button>
+
+    <!-- Scoping mini-chat -->
+    <div id="scope-chat">
+      <div id="scope-messages"></div>
+      <div class="scope-input-row">
+        <input id="scope-input" type="text" placeholder="Type your answer..." onkeydown="scopeKey(event)" />
+        <button class="scope-send" id="scope-send" onclick="sendScopeMessage()">Send</button>
+      </div>
+    </div>
+
+    <!-- Confirm scoped plan -->
+    <button class="scope-confirm" id="scope-confirm" onclick="confirmScopedPlan()"></button>
+
+    <button class="start-btn" id="start-btn" onclick="startChat()" disabled>
+      Start asking questions
+    </button>
+  </div>
+</div>
+
+<!-- Chat -->
+<div id="chat-screen">
+  <div id="messages"></div>
+  <div id="input-bar">
+    <div class="input-wrap">
+      <textarea
+        id="question-input"
+        placeholder="Ask about your comp plan..."
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </div>
+    <div class="input-hint">Enter to send &nbsp;·&nbsp; Shift+Enter for new line</div>
+  </div>
+</div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  let selectedRole    = null;
+  let selectedDocId   = null;
+  let chatHistory     = [];
+  let availablePlans  = [];   // list of {name, doc_id} for current level+team combo
+  let scopeHistory    = [];   // conversation history for scoping chat
+  let scopedDocId     = null; // doc_id recommended by scoping chat
+  let scopedRoleName  = null; // name recommended by scoping chat
+
+  // ── Boot ───────────────────────────────────────────────────────────────────
+  async function init() {
+    const res    = await fetch("/api/levels");
+    const levels = await res.json();
+    const sel    = document.getElementById("level-select");
+    levels.forEach(l => {
+      const opt = document.createElement("option");
+      opt.value = opt.textContent = l;
+      sel.appendChild(opt);
+    });
+  }
+
+  // ── Step 1: Level ──────────────────────────────────────────────────────────
+  async function onLevelChange() {
+    const level   = document.getElementById("level-select").value;
+    const teamSel = document.getElementById("team-select");
+
+    teamSel.innerHTML = '<option value="">Select team...</option>';
+    teamSel.disabled  = true;
+    hidePlanStep();
+    resetScopeChat();
+    selectedRole = selectedDocId = null;
+    document.getElementById("start-btn").disabled = true;
+    updateDots(level ? 2 : 1);
+    if (!level) return;
+
+    const res   = await fetch(`/api/teams?level=${encodeURIComponent(level)}`);
+    const teams = await res.json();
+    teams.forEach(t => {
+      const opt = document.createElement("option");
+      opt.value = opt.textContent = t;
+      teamSel.appendChild(opt);
+    });
+    teamSel.disabled = false;
+  }
+
+  // ── Step 2: Team ───────────────────────────────────────────────────────────
+  async function onTeamChange() {
+    const level = document.getElementById("level-select").value;
+    const team  = document.getElementById("team-select").value;
+
+    hidePlanStep();
+    resetScopeChat();
+    selectedRole = selectedDocId = null;
+    document.getElementById("start-btn").disabled = true;
+    if (!team) { updateDots(2); return; }
+
+    const res = await fetch(`/api/plans?level=${encodeURIComponent(level)}&team=${encodeURIComponent(team)}`);
+    availablePlans = await res.json();
+
+    if (availablePlans.length === 1) {
+      selectedRole  = availablePlans[0].name;
+      selectedDocId = availablePlans[0].doc_id;
+      document.getElementById("start-btn").disabled = false;
+      updateDots(3);
+    } else if (availablePlans.length > 1) {
+      showPlanStep(availablePlans);
+      updateDots(3);
+    }
+  }
+
+  // ── Step 3: Plan dropdown ──────────────────────────────────────────────────
+  function showPlanStep(plans) {
+    const planSel  = document.getElementById("plan-select");
+    const planStep = document.getElementById("plan-step");
+    planSel.innerHTML = '<option value="">Select your plan...</option>';
+    
+    // The Regex: looks for FY'27, FY27, or "Variable Compensation Plan" regardless of case
+    const titleRegex = /(FY'27|FY27|Variable Compensation Plan)[-\s]*/gi;
+
+    plans.forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p.doc_id;
+      
+      // APPLY REGEX HERE: Clean the name for the dropdown display
+      opt.textContent = p.name.replace(titleRegex, '').trim();
+      
+      opt.dataset.name = p.name; // Keep the full name for the backend
+      planSel.appendChild(opt);
+    });
+    planStep.style.display = "block";
+    document.getElementById("not-sure-btn").style.display = "block";
+  }
+
+  function hidePlanStep() {
+    document.getElementById("plan-step").style.display    = "none";
+    document.getElementById("not-sure-btn").style.display = "none";
+  }
+
+  function onPlanChange() {
+    const planSel = document.getElementById("plan-select");
+    const opt     = planSel.options[planSel.selectedIndex];
+    resetScopeChat();
+    if (!planSel.value) {
+      selectedRole = selectedDocId = null;
+      document.getElementById("start-btn").disabled = true;
+      return;
+    }
+    selectedDocId = planSel.value;
+    selectedRole  = opt.dataset.name;
+    document.getElementById("start-btn").disabled = false;
+  }
+
+  // ── Scoping chat ───────────────────────────────────────────────────────────
+  function toggleScopeChat() {
+    const chat = document.getElementById("scope-chat");
+    if (chat.style.display === "block") {
+      chat.style.display = "none";
+    } else {
+      chat.style.display = "block";
+      if (scopeHistory.length === 0) startScopeChat();
+      document.getElementById("scope-input").focus();
+    }
+  }
+
+  async function startScopeChat() {
+    const planNames = availablePlans.map(p =>
+      p.name.replace(/FY'27 Variable Compensation Plan[-\s]*/i, '').trim()
+    );
+    const openingPrompt = `I need to identify which of these comp plans applies to this person: ${planNames.join(", ")}. Ask them 1-2 short, friendly questions to figure out which plan is theirs. Keep questions concise. Once you are confident, state your recommendation clearly starting with "Based on your answers, your plan is: [plan name]". Do not ask more than 2 questions total.`;
+    scopeHistory = [{ role: "user", content: openingPrompt }];
+
+    addScopeMsg("bot", "...", "scope-typing");
+    document.getElementById("scope-send").disabled = true;
+
+    const res  = await fetch("/api/scope", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ history: scopeHistory })
+    });
+    const data = await res.json();
+    removeScopeMsg("scope-typing");
+    document.getElementById("scope-send").disabled = false;
+
+    const reply = data.answer || "Sorry, something went wrong.";
+    scopeHistory.push({ role: "assistant", content: reply });
+    addScopeMsg("bot", reply);
+    checkForRecommendation(reply);
+  }
+
+  async function sendScopeMessage() {
+    const input = document.getElementById("scope-input");
+    const text  = input.value.trim();
+    if (!text) return;
+    input.value = "";
+
+    addScopeMsg("user", text);
+    scopeHistory.push({ role: "user", content: text });
+    document.getElementById("scope-send").disabled = true;
+    addScopeMsg("bot", "...", "scope-typing");
+
+    const res  = await fetch("/api/scope", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ history: scopeHistory })
+    });
+    const data = await res.json();
+    removeScopeMsg("scope-typing");
+    document.getElementById("scope-send").disabled = false;
+
+    const reply = data.answer || "Sorry, something went wrong.";
+    scopeHistory.push({ role: "assistant", content: reply });
+    addScopeMsg("bot", reply);
+    checkForRecommendation(reply);
+  }
+
+  function checkForRecommendation(text) {
+    // Look for "your plan is: X" pattern in Claude's reply
+    const match = text.match(/your plan is[:\s]+([^\.\n]+)/i);
+    if (!match) return;
+
+    const recommended = match[1].trim().toLowerCase();
+    const found = availablePlans.find(p => {
+      const shortName = p.name.replace(/FY'27 Variable Compensation Plan[-\s]*/i, '').trim().toLowerCase();
+      return shortName.includes(recommended) || recommended.includes(shortName.split(" ")[0]);
+    });
+
+    if (found) {
+      scopedDocId   = found.doc_id;
+      scopedRoleName = found.name;
+      const shortName = found.name.replace(/FY'27 Variable Compensation Plan[-\s]*/i, '').trim();
+      const btn = document.getElementById("scope-confirm");
+      btn.textContent = `Use "${shortName}" plan`;
+      btn.style.display = "block";
+    }
+  }
+
+  function confirmScopedPlan() {
+    if (!scopedDocId) return;
+    selectedDocId = scopedDocId;
+    selectedRole  = scopedRoleName;
+    // Update the plan dropdown to reflect the selection
+    const planSel = document.getElementById("plan-select");
+    for (let i = 0; i < planSel.options.length; i++) {
+      if (planSel.options[i].value === scopedDocId) {
+        planSel.selectedIndex = i;
+        break;
+      }
+    }
+    document.getElementById("start-btn").disabled = false;
+    document.getElementById("scope-chat").style.display = "none";
+    document.getElementById("scope-confirm").style.display = "none";
+  }
+
+  function resetScopeChat() {
+    scopeHistory  = [];
+    scopedDocId   = null;
+    scopedRoleName = null;
+    document.getElementById("scope-chat").style.display    = "none";
+    document.getElementById("scope-confirm").style.display = "none";
+    document.getElementById("scope-messages").innerHTML    = "";
+    document.getElementById("scope-input").value           = "";
+  }
+
+  function addScopeMsg(role, text, id) {
+    const msgs = document.getElementById("scope-messages");
+    const div  = document.createElement("div");
+    div.className = `scope-msg ${role}`;
+    if (id) div.id = id;
+    div.textContent = text;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function removeScopeMsg(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+
+  function scopeKey(e) {
+    if (e.key === "Enter") { e.preventDefault(); sendScopeMessage(); }
+  }
+
+  // ── Dot updater ────────────────────────────────────────────────────────────
+  function updateDots(activeStep) {
+    for (let i = 1; i <= 3; i++) {
+      const dot = document.getElementById(`dot-${i}`);
+      dot.className = "step-dot" + (i < activeStep ? " done" : i === activeStep ? " active" : "");
+    }
+  }
+
+  // ── Start chat ─────────────────────────────────────────────────────────────
+  function startChat() {
+    if (!selectedRole || !selectedDocId) return;
+    chatHistory = [];
+    const shortName = selectedRole.replace(/FY'27 Variable Compensation Plan[-\s]*/i, '').trim();
+    document.getElementById("role-badge").textContent     = shortName;
+    document.getElementById("role-badge").style.display   = "block";
+    document.getElementById("reset-btn").style.display    = "block";
+    document.getElementById("role-screen").style.display  = "none";
+    document.getElementById("chat-screen").style.display  = "flex";
+    addMessage("bot", `Hi! I have your FY'27 comp plan loaded for <strong>${shortName}</strong>. Ask me anything about your quota, accelerators, ramp structure, hold periods, leave policies, or commission credits.`);
+    document.getElementById("question-input").focus();
+  }
+
+  // ── Reset ──────────────────────────────────────────────────────────────────
+  function resetChat() {
+    selectedRole = selectedDocId = null;
+    chatHistory  = [];
+    availablePlans = [];
+    document.getElementById("messages").innerHTML    = "";
+    document.getElementById("level-select").value   = "";
+    document.getElementById("team-select").innerHTML = '<option value="">Select level first...</option>';
+    document.getElementById("team-select").disabled  = true;
+    hidePlanStep();
+    resetScopeChat();
+    document.getElementById("start-btn").disabled        = true;
+    document.getElementById("role-badge").style.display  = "none";
+    document.getElementById("reset-btn").style.display   = "none";
+    document.getElementById("chat-screen").style.display = "none";
+    document.getElementById("role-screen").style.display = "flex";
+    updateDots(1);
+  }
+
+  // ── Main chat send ─────────────────────────────────────────────────────────
+  async function sendMessage() {
+    const input    = document.getElementById("question-input");
+    const question = input.value.trim();
+    if (!question || !selectedRole) return;
+    input.value = "";
+    autoResize(input);
+    addMessage("user", question);
+    chatHistory.push({ role: "user", content: question });
+
+    const typingId = addTyping();
+    document.getElementById("send-btn").disabled = true;
+
+    try {
+      const res  = await fetch("/api/chat", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role: selectedRole, doc_id: selectedDocId, question, history: chatHistory.slice(0, -1) })
+      });
+      const data = await res.json();
+      removeTyping(typingId);
+      if (data.error) {
+        addMessage("bot", `<em style="color:#ff4d6d">Error: ${data.error}</em>`);
+      } else {
+        addMessage("bot", data.answer);
+        chatHistory.push({ role: "assistant", content: data.answer });
+      }
+    } catch (e) {
+      removeTyping(typingId);
+      addMessage("bot", `<em style="color:#ff4d6d">Something went wrong. Please try again.</em>`);
+    }
+    document.getElementById("send-btn").disabled = false;
+    input.focus();
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+  function addMessage(role, html) {
+    const msgs = document.getElementById("messages");
+    const div  = document.createElement("div");
+    div.className = `message ${role}`;
+    div.innerHTML = `
+      <div class="msg-avatar">${role === "user" ? "YOU" : "AI"}</div>
+      <div class="msg-bubble">${formatText(html)}</div>
+    `;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function addTyping() {
+    const msgs = document.getElementById("messages");
+    const div  = document.createElement("div");
+    div.className = "message bot";
+    div.id = "typing-" + Date.now();
+    div.innerHTML = `<div class="msg-avatar">AI</div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div.id;
+  }
+
+  function removeTyping(id) { const el = document.getElementById(id); if (el) el.remove(); }
+
+  function formatText(text) {
+    return text
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:#ff6b35;text-decoration:underline;">$1</a>')
+      .replace(/(---\s*I am an AI assistant[\s\S]*)/, '<div style="margin-top:14px;padding:10px 14px;background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.25);border-radius:8px;font-size:12px;color:#a0a0b0;line-height:1.6;">$1</div>')
+      .replace(/\n/g, "<br/>");
+  }
+
+  function handleKey(e)   { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+  function autoResize(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 140) + "px"; }
+
+  init();
+</script>
+</body>
+</html>
